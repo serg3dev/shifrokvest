@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ШИФРОКВЕСТ — кооперативный квест на двоих: общайтесь только шифром, разгадывайте загадки и открывайте раунды.">
+<meta name="theme-color" content="#070b10">
+<title>ШИФРОКВЕСТ — чат на шифре для двоих</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b10'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='17' fill='%234fd6a8' text-anchor='middle'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#070b10;--panel:#0f161f;--panel-2:#141d28;--line:#1d2a38;--line-2:#2b3d4f;
+  --text:#e7eef6;--dim:#8ea4ba;--dim-2:#6d869f;
+  --accent:#4fd6a8;--accent-soft:rgba(79,214,168,.12);
+  --amber:#ffb45c;--amber-soft:rgba(255,180,92,.12);
+  --danger:#ff8078;
+  --r-s:8px;--r-m:12px;--r-l:18px;
+  --t:160ms cubic-bezier(.2,.7,.3,1);
+  --font:"Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+html,body{height:100%}
+body{
+  margin:0;color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;
+  background:
+    radial-gradient(1100px 560px at 12% -12%,rgba(79,214,168,.07),transparent 62%),
+    radial-gradient(900px 520px at 102% -4%,rgba(255,180,92,.05),transparent 58%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ol,ul{margin:0}
+[hidden]{display:none!important}
+.screen[hidden]{display:none}
+.mark{color:var(--accent);font-size:18px;line-height:1}
+.fine{color:var(--dim-2);font-size:12.5px}
+.hint{color:var(--dim);font-size:12.5px;line-height:1.5}
+.label{color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+
+/* ---------- вход ---------- */
+.entry{display:grid;place-items:center;padding:28px 18px;min-height:100vh}
+.entry-card{
+  width:min(540px,100%);display:grid;gap:18px;padding:26px;
+  background:linear-gradient(180deg,#131c27,#0d141d);
+  border:1px solid var(--line);border-radius:var(--r-l);
+  box-shadow:0 24px 70px -30px rgba(0,0,0,.9);
+}
+.entry-head{display:grid;gap:8px}
+.entry-head h1{font-size:26px;letter-spacing:.18em;font-weight:600}
+.lede{color:var(--dim);font-size:13.5px;max-width:44ch}
+.field{display:grid;gap:6px}
+.field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+input[type=text],input:not([type]),textarea{
+  width:100%;background:#0a1119;border:1px solid var(--line-2);border-radius:var(--r-m);
+  color:var(--text);font-family:var(--font);font-size:14px;padding:10px 12px;
+  transition:border-color var(--t),box-shadow var(--t),background var(--t);
+}
+input::placeholder,textarea::placeholder{color:#5c7590}
+input:focus-visible,textarea:focus-visible{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:#0b131c;
+}
+.roles{border:1px solid var(--line);border-radius:var(--r-m);padding:12px;display:grid;gap:8px;margin:0}
+.roles legend{padding:0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.role-opt{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:var(--r-s);cursor:pointer;transition:border-color var(--t),background var(--t);font-size:13.5px}
+.role-opt:hover{border-color:var(--line-2);background:rgba(255,255,255,.02)}
+.role-opt input{accent-color:var(--accent);width:16px;height:16px}
+.role-opt b{color:var(--accent);font-family:var(--mono);margin-right:4px}
+.role-opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.btn{
+  font-family:var(--font);font-size:14px;font-weight:600;border-radius:var(--r-m);cursor:pointer;
+  padding:11px 16px;border:1px solid transparent;transition:background var(--t),color var(--t),
+  border-color var(--t),transform var(--t),box-shadow var(--t);
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#04140f}
+.btn.primary:hover{background:#6ee7bb;box-shadow:0 10px 26px -14px rgba(79,214,168,.9)}
+.btn.primary:focus-visible,.btn.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.ghost{background:transparent;border-color:var(--line-2);color:var(--dim)}
+.btn.ghost:hover{border-color:var(--dim);color:var(--text)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.rules{border-top:1px solid var(--line);padding-top:12px}
+.rules summary{cursor:pointer;color:var(--dim);font-size:12.5px;letter-spacing:.06em}
+.rules ol{margin:10px 0 0;padding-left:18px;color:var(--dim);font-size:13px;display:grid;gap:6px}
+#entry-error{color:var(--danger);min-height:1em}
+
+/* ---------- каркас игры ---------- */
+.game{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(9,14,20,.86);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.2em;font-weight:600}
+.topbar-meta{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--dim);white-space:nowrap;
+}
+.chip.on{color:var(--accent);border-color:rgba(79,214,168,.4);background:var(--accent-soft)}
+.chip.off{color:var(--amber);border-color:rgba(255,180,92,.35);background:var(--amber-soft)}
+.badge{
+  font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:6px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid rgba(79,214,168,.28);
+}
+.layout{
+  display:grid;gap:14px;padding:14px;flex:1;min-height:0;
+  grid-template-columns:minmax(230px,300px) minmax(0,1fr) minmax(320px,400px);
+  align-items:stretch;
+}
+.col{min-height:0;min-width:0}
+.col-code{overflow:hidden}
+.col-main{overflow:hidden}
+.col-code,.col-main,.col-chat{display:flex;flex-direction:column}
+.panel{
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r-l);padding:16px;
+}
+
+/* ---------- таблица шифра ---------- */
+.codebook{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.codebook>summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:13px 16px;border-bottom:1px solid var(--line);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+}
+.codebook>summary::-webkit-details-marker{display:none}
+.codebook>summary::after{content:"▾";color:var(--dim-2);transition:transform var(--t)}
+.codebook[open]>summary::after{transform:rotate(180deg)}
+.codebook[open]>summary{border-bottom-color:var(--line)}
+.codebook .hint{padding:12px 16px 0}
+#code-groups{padding:12px 16px 16px;overflow:auto;display:grid;gap:14px;min-height:0}
+.code-group h3{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim-2);margin-bottom:6px}
+.code-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px}
+.code-cell{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 7px;
+  background:#0b131b;border:1px solid var(--line);border-radius:6px;font-size:11px;
+}
+.code-cell b{font-weight:600;color:var(--text)}
+.code-cell i{font-style:normal;font-family:var(--mono);color:var(--accent);font-size:11px}
+
+/* ---------- задание ---------- */
+.task{display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;min-height:0}
+.task-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cipher{
+  font-family:var(--mono);font-size:14px;line-height:2;letter-spacing:.08em;
+  background:#0a1119;border:1px solid var(--line);border-left:2px solid var(--accent);
+  border-radius:var(--r-m);padding:14px;margin:0;white-space:pre-wrap;word-break:break-word;
+  min-height:76px;color:#d8e6f2;
+}
+.cipher .sep,.msg-body .sep{color:var(--dim-2)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.unlock{display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:end}
+.unlock .field{min-width:0}
+.unlock .btn{grid-column:1/-1}
+.feedback{min-height:1.4em;font-size:13px;color:var(--dim)}
+.feedback.ok{color:var(--accent)}
+.feedback.warn{color:var(--amber)}
+.feedback.bad{color:var(--danger)}
+.final{display:grid;gap:10px;padding:16px;border:1px solid rgba(79,214,168,.35);
+  background:linear-gradient(180deg,rgba(79,214,168,.1),rgba(79,214,168,.02));border-radius:var(--r-m)}
+.final-kicker{font-size:11px;letter-spacing:.22em;color:var(--accent)}
+.final-words{font-family:var(--mono);font-size:13.5px;line-height:1.9;color:var(--text);letter-spacing:.06em}
+
+/* ---------- чат ---------- */
+.chat{padding:0;display:flex;flex-direction:column;min-height:0;height:100%}
+.chat-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+}
+.log{list-style:none;padding:14px 16px;margin:0;overflow:auto;flex:1;min-height:0;display:grid;gap:10px;align-content:start}
+.log:empty::before{content:"Канал пуст. Напиши напарнику шифром.";color:var(--dim-2);font-size:12.5px}
+.msg{border-left:2px solid var(--line-2);padding:8px 11px;border-radius:0 var(--r-s) var(--r-s) 0;background:rgba(255,255,255,.018)}
+.msg.role-a{border-left-color:var(--accent);background:rgba(79,214,168,.05)}
+.msg.role-b{border-left-color:var(--amber);background:rgba(255,180,92,.05)}
+.msg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.msg-who{font-size:12px;font-weight:600}
+.msg.role-a .msg-who{color:var(--accent)}
+.msg.role-b .msg-who{color:var(--amber)}
+.msg-meta{
+  font-family:var(--mono);font-size:10.5px;color:var(--dim-2);background:none;border:0;padding:0;
+  cursor:pointer;text-decoration:underline dotted;transition:color var(--t);
+}
+.msg-meta:hover{color:var(--accent)}
+.msg-body{
+  font-family:var(--mono);font-size:13px;line-height:1.7;letter-spacing:.05em;
+  word-break:break-word;color:#dbe8f4;margin:0;white-space:pre-wrap;
+}
+.msg-sys{color:var(--dim-2);font-size:12px;text-align:center;font-style:italic}
+.composer{display:grid;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line);background:#0b121a}
+.composer textarea{resize:vertical;min-height:52px;max-height:160px;font-size:13.5px;font-family:var(--mono)}
+.preview{
+  font-family:var(--mono);font-size:11.5px;color:var(--dim-2);min-height:1.2em;
+  letter-spacing:.05em;word-break:break-word;overflow-wrap:anywhere;
+}
+.composer-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);cursor:pointer}
+.check input{accent-color:var(--accent);width:15px;height:15px}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1180px){
+  .game{height:auto;overflow:visible}
+  .layout{grid-template-columns:1fr;height:auto}
+  .col-chat{height:min(72vh,600px)}
+  .codebook{max-height:none}
+  .col-code,.col-main{overflow:visible}
+}
+@media (max-width:720px){
+  .entry-card{padding:20px}
+  .entry-head h1{font-size:21px}
+  .layout{padding:10px;gap:10px}
+  .unlock{grid-template-columns:1fr}
+  .topbar{padding:9px 10px}
+  .brand{font-size:12px;letter-spacing:.14em}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:1ms!important;animation-duration:1ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<section class="screen entry" id="screen-entry">
+  <form class="card entry-card" id="entry-form" novalidate>
+    <div class="entry-head">
+      <span class="mark" aria-hidden="true">◈</span>
+      <h1>ШИФРОКВЕСТ</h1>
+      <p class="lede">Квест на двоих. Вы переписываетесь только шифром: таблица всегда перед глазами, ключ меняется каждый раунд.</p>
+    </div>
+
+    <div class="field">
+      <label for="in-name">Имя</label>
+      <input id="in-name" maxlength="16" autocomplete="nickname" placeholder="например, Крот">
+    </div>
+
+    <div class="field">
+      <label for="in-room">Комната</label>
+      <input id="in-room" maxlength="12" autocomplete="off" spellcheck="false" placeholder="KV7X">
+      <p class="fine">Оба игрока вводят одинаковый код и разные роли.</p>
+    </div>
+
+    <fieldset class="roles">
+      <legend>Роль</legend>
+      <label class="role-opt"><input type="radio" name="role" value="A"><span><b>I</b> — держу первую половину кода</span></label>
+      <label class="role-opt"><input type="radio" name="role" value="B"><span><b>II</b> — держу вторую половину кода</span></label>
+    </fieldset>
+
+    <button class="btn primary" type="submit">Войти в канал</button>
+    <p class="fine" id="entry-error" role="alert"></p>
+
+    <details class="rules">
+      <summary>Правила игры</summary>
+      <ol>
+        <li>Каждый раунд выдаёт по загадке, зашифрованной текущим ключом.</li>
+        <li>Ответ — половина кода: у роли I первая, у роли II вторая.</li>
+        <li>Свою половину знаешь только ты. Чужую придётся выпросить в чате — и только шифром.</li>
+        <li>Обе половины верны — раунд открыт, ключ сдвигается.</li>
+      </ol>
+    </details>
+  </form>
+</section>
+
+<div class="screen game" id="screen-game" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">◈</span><span>ШИФРОКВЕСТ</span></div>
+    <div class="topbar-meta">
+      <span class="chip" id="chip-room">—</span>
+      <span class="chip" id="chip-role">—</span>
+      <span class="chip" id="chip-net">сеть: —</span>
+      <span class="chip" id="chip-partner">напарник: нет</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="col col-code">
+      <details class="panel codebook" id="codebook" open>
+        <summary>
+          <span>Таблица шифра</span>
+          <span class="badge" id="code-badge">сдвиг +0</span>
+        </summary>
+        <p class="hint">Каждая буква — двузначное число. При сдвиге буква берёт число соседа, стоящего на столько шагов правее по алфавиту; край заворачивается на начало. Цифры и знаки не сдвигаются.</p>
+        <div id="code-groups"></div>
+      </details>
+    </aside>
+
+    <section class="col col-main">
+      <article class="panel task">
+        <div class="task-head">
+          <span class="badge" id="round-badge">Раунд 1 / 4</span>
+          <span class="chip" id="round-shift">сдвиг +0</span>
+        </div>
+
+        <div>
+          <p class="label">Твоя загадка · шифр</p>
+          <pre class="cipher" id="riddle"></pre>
+        </div>
+
+        <div class="row">
+          <button class="btn ghost" id="copy-riddle" type="button">Скопировать шифр</button>
+        </div>
+
+        <p class="hint" id="riddle-hint"></p>
+
+        <form class="unlock" id="unlock-form" novalidate>
+          <div class="field">
+            <label for="half-a">Половина I</label>
+            <input id="half-a" autocomplete="off" spellcheck="false" placeholder="слово">
+          </div>
+          <div class="field">
+            <label for="half-b">Половина II</label>
+            <input id="half-b" autocomplete="off" spellcheck="false" placeholder="слово">
+          </div>
+          <button class="btn primary" type="submit">Открыть раунд</button>
+        </form>
+
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        <button class="btn ghost" id="next-btn" type="button" hidden>Дальше →</button>
+        <div class="final" id="final" hidden></div>
+      </article>
+    </section>
+
+    <section class="col col-chat">
+      <div class="panel chat">
+        <div class="chat-head">
+          <span>Канал</span>
+          <span class="chip" id="chat-state">—</span>
+        </div>
+        <ol class="log" id="log" aria-live="polite" aria-label="Сообщения канала"></ol>
+        <form class="composer" id="compose-form" novalidate>
+          <label class="label" for="compose">Сообщение</label>
+          <textarea id="compose" rows="2" maxlength="600" placeholder="Пиши по-русски — сайт зашифрует"></textarea>
+          <div class="preview" id="preview" aria-live="polite"></div>
+          <div class="composer-row">
+            <label class="check"><input type="checkbox" id="raw-mode"><span>я пишу шифром</span></label>
+            <button class="btn primary" type="submit">Отправить</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   1. ШИФР
+   ============================================================ */
+const CYR = 'абвгдежзийклмнопрстуфхцчшщъыьэюя';
+const LAT = 'abcdefghijklmnopqrstuvwxyz';
+const DIG = '0123456789';
+const PUN = '.,!?-';
+const OFF_LAT = CYR.length;
+const OFF_DIG = OFF_LAT + LAT.length;
+const OFF_PUN = OFF_DIG + DIG.length;
+const MAP_LEN = OFF_PUN + PUN.length;
+
+const MAP = (function makeMap(count) {
+  const pool = [];
+  for (let i = 0; i < 100; i++) pool.push(String(i).padStart(2, '0'));
+  let seed = 0x1a2b3c4d >>> 0;
+  const rnd = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  return pool.slice(0, count);
+})(MAP_LEN);
+
+function tokenOf(ch, shift) {
+  const s = shift | 0;
+  let i = CYR.indexOf(ch);
+  if (i !== -1) return MAP[((i + s) % CYR.length + CYR.length) % CYR.length];
+  i = LAT.indexOf(ch);
+  if (i !== -1) return MAP[OFF_LAT + ((i + s) % LAT.length + LAT.length) % LAT.length];
+  i = DIG.indexOf(ch);
+  if (i !== -1) return MAP[OFF_DIG + i];
+  i = PUN.indexOf(ch);
+  if (i !== -1) return MAP[OFF_PUN + i];
+  return null;
+}
+
+function normalizeText(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[—–]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function encodeText(text, shift) {
+  const words = normalizeText(text).split(' ').filter(Boolean);
+  const out = [];
+  for (const w of words) {
+    const tokens = [];
+    for (const ch of w) {
+      const t = tokenOf(ch, shift);
+      if (t) tokens.push(t);
+    }
+    if (tokens.length) out.push(tokens.join(' '));
+  }
+  return out.join(' / ');
+}
+
+/* ============================================================
+   2. MQTT-over-WebSocket без внешних библиотек
+   ============================================================ */
+const BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function concatBytes(parts) {
+  let total = 0;
+  for (const p of parts) total += p.length;
+  const out = new Uint8Array(total);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function mqttString(str) {
+  const b = encoder.encode(str);
+  return concatBytes([new Uint8Array([b.length >> 8, b.length & 255]), b]);
+}
+function varLen(n) {
+  const out = [];
+  do {
+    let d = n % 128;
+    n = Math.floor(n / 128);
+    if (n > 0) d |= 128;
+    out.push(d);
+  } while (n > 0);
+  return new Uint8Array(out);
+}
+function frame(type, flags, body) {
+  return concatBytes([new Uint8Array([(type << 4) | flags]), varLen(body.length), body]);
+}
+function connectPacket(clientId) {
+  return frame(1, 0, concatBytes([
+    mqttString('MQTT'),
+    new Uint8Array([4, 0x02, 0, 60]),
+    mqttString(clientId)
+  ]));
+}
+
+class MiniMqtt {
+  constructor(opts) {
+    this.opts = opts;
+    this.ws = null;
+    this.buf = new Uint8Array(0);
+    this.ready = false;
+    this.keep = null;
+    this.pid = 1;
+  }
+  open() {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => fail(new Error('таймаут подключения')), 9000);
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        try { if (this.ws) this.ws.close(); } catch (e) { /* сокет уже закрыт */ }
+        reject(err);
+      };
+      let ws;
+      try { ws = new WebSocket(this.opts.url, 'mqtt'); }
+      catch (err) { fail(err); return; }
+      this.ws = ws;
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => {
+        try { ws.send(connectPacket(this.opts.clientId)); } catch (err) { fail(err); }
+      };
+      ws.onmessage = (ev) => {
+        if (!(ev.data instanceof ArrayBuffer)) return;
+        this.feed(new Uint8Array(ev.data));
+        if (this.ready && !settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(this);
+        }
+      };
+      ws.onerror = () => fail(new Error('сетевая ошибка'));
+      ws.onclose = () => {
+        const wasReady = this.ready;
+        this.ready = false;
+        this.stopKeep();
+        if (!settled) { settled = true; clearTimeout(timer); reject(new Error('соединение закрыто')); }
+        if (wasReady && this.opts.onClose) this.opts.onClose();
+      };
+    });
+  }
+  feed(chunk) {
+    const merged = new Uint8Array(this.buf.length + chunk.length);
+    merged.set(this.buf, 0);
+    merged.set(chunk, this.buf.length);
+    this.buf = merged;
+    for (;;) {
+      if (this.buf.length < 2) return;
+      let mult = 1, len = 0, i = 1, complete = false;
+      while (i < this.buf.length && i <= 4) {
+        const d = this.buf[i];
+        len += (d & 127) * mult;
+        mult *= 128;
+        i++;
+        if ((d & 128) === 0) { complete = true; break; }
+      }
+      if (!complete) return;
+      if (this.buf.length < i + len) return;
+      const body = this.buf.subarray(i, i + len);
+      this.handle(this.buf[0] >> 4, this.buf[0] & 15, body);
+      this.buf = this.buf.slice(i + len);
+    }
+  }
+  handle(type, flags, body) {
+    if (type === 2) {
+      const rc = body.length > 1 ? body[1] : 255;
+      if (rc === 0) {
+        this.ready = true;
+        this.startKeep();
+        if (this.opts.onState) this.opts.onState('online');
+      } else if (this.opts.onState) {
+        this.opts.onState('offline');
+      }
+    } else if (type === 3) {
+      const tlen = (body[0] << 8) | body[1];
+      const topic = decoder.decode(body.subarray(2, 2 + tlen));
+      const qos = (flags >> 1) & 3;
+      const from = 2 + tlen + (qos > 0 ? 2 : 0);
+      const payload = decoder.decode(body.subarray(from));
+      if (this.opts.onMessage) this.opts.onMessage(topic, payload);
+    }
+  }
+  nextPid() {
+    this.pid = (this.pid % 65535) + 1;
+    return this.pid;
+  }
+  send(bytes) {
+    if (this.ws && this.ws.readyState === 1) this.ws.send(bytes);
+  }
+  subscribe(topic) {
+    const t = encoder.encode(topic);
+    const pid = this.nextPid();
+    const body = concatBytes([
+      new Uint8Array([pid >> 8, pid & 255, t.length >> 8, t.length & 255]),
+      t,
+      new Uint8Array([0])
+    ]);
+    this.send(frame(8, 2, body));
+  }
+  publish(topic, payload) {
+    const body = concatBytes([mqttString(topic), encoder.encode(payload)]);
+    this.send(frame(3, 0, body));
+  }
+  startKeep() {
+    this.stopKeep();
+    this.keep = setInterval(() => this.send(new Uint8Array([0xc0, 0x00])), 30000);
+  }
+  stopKeep() {
+    if (this.keep) { clearInterval(this.keep); this.keep = null; }
+  }
+  close() {
+    this.stopKeep();
+    try { if (this.ws) this.ws.close(); } catch (e) { /* уже закрыт */ }
+  }
+}
+
+/* ============================================================
+   3. СЦЕНАРИЙ КВЕСТА
+   ============================================================ */
+const ROUNDS = [
+  {
+    shift: 0,
+    a: { q: 'РУКИ ЕСТЬ, А ЛАДОНЕЙ НЕТ. ЧТО ЭТО?', ans: 'ЧАСЫ' },
+    b: { q: 'ЗУБЬЯ ЕСТЬ, А РТА НЕТ. ЧТО ЭТО?', ans: 'ПИЛА' }
+  },
+  {
+    shift: 3,
+    a: { q: 'СТОЮ В МОРЕ, СВЕЧУ КОРАБЛЯМ. ЧТО ЭТО?', ans: 'МАЯК' },
+    b: { q: 'БЕГУ БЫСТРЕЕ КОНЯ, А НЕ ЖИВАЯ. ЧТО ЭТО?', ans: 'РЕКА' }
+  },
+  {
+    shift: 7,
+    a: { q: 'ЛИСТЬЯ ЕСТЬ, А Я НЕ ДЕРЕВО. ЧТО ЭТО?', ans: 'КНИГА' },
+    b: { q: 'ЯЗЫК ЕСТЬ, А Я МОЛЧУ. ЧТО ЭТО?', ans: 'КОЛОКОЛ' }
+  },
+  {
+    shift: 11,
+    a: { q: 'ЛЕЧУ БЕЗ КРЫЛЬЕВ, ВОЮ БЕЗ ГОЛОСА. ЧТО ЭТО?', ans: 'ВЕТЕР' },
+    b: { q: 'ПАДАЮ С НЕБА, А МЕНЯ ЖДУТ. ЧТО ЭТО?', ans: 'ДОЖДЬ' }
+  }
+];
+
+/* ============================================================
+   4. ДОМ
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+
+const screenEntry = $('screen-entry');
+const screenGame = $('screen-game');
+const entryForm = $('entry-form');
+const inName = $('in-name');
+const inRoom = $('in-room');
+const entryError = $('entry-error');
+
+const chipRoom = $('chip-room');
+const chipRole = $('chip-role');
+const chipNet = $('chip-net');
+const chipPartner = $('chip-partner');
+
+const codebook = $('codebook');
+const codeBadge = $('code-badge');
+const codeGroups = $('code-groups');
+
+const roundBadge = $('round-badge');
+const roundShift = $('round-shift');
+const riddleEl = $('riddle');
+const riddleHint = $('riddle-hint');
+const copyRiddle = $('copy-riddle');
+const unlockForm = $('unlock-form');
+const halfA = $('half-a');
+const halfB = $('half-b');
+const feedback = $('feedback');
+const nextBtn = $('next-btn');
+const finalBox = $('final');
+
+const logEl = $('log');
+const chatState = $('chat-state');
+const composeForm = $('compose-form');
+const compose = $('compose');
+const preview = $('preview');
+const rawMode = $('raw-mode');
+
+/* ============================================================
+   5. СОСТОЯНИЕ
+   ============================================================ */
+const CLIENT_ID = ('mtq' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36)).slice(0, 22);
+
+const state = {
+  name: '',
+  room: '',
+  role: 'A',
+  round: 1,
+  topic: '',
+  partner: { name: '', role: '', lastSeen: 0 }
+};
+
+let mqtt = null;
+let netRetry = 0;
+let netTimer = null;
+let outbox = [];
+let lastHello = 0;
+let advanceTimer = null;
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function setFeedback(text, kind) {
+  feedback.textContent = text || '';
+  feedback.className = 'feedback' + (kind ? ' ' + kind : '');
+}
+
+function cipherFragment(encoded) {
+  const frag = document.createDocumentFragment();
+  const words = String(encoded).split(' / ');
+  words.forEach((word, i) => {
+    if (i) frag.append(el('span', 'sep', ' / '));
+    frag.append(document.createTextNode(word));
+  });
+  return frag;
+}
+
+/* ============================================================
+   6. ТАБЛИЦА ШИФРА
+   ============================================================ */
+function renderCodebook(shift, round) {
+  codeBadge.textContent = 'сдвиг +' + shift;
+  codeBadge.title = 'Ключ раунда ' + round;
+  const groups = [
+    ['Кириллица', CYR],
+    ['Латиница', LAT],
+    ['Цифры и знаки', DIG + PUN]
+  ];
+  const frag = document.createDocumentFragment();
+  for (const [title, chars] of groups) {
+    const box = el('div', 'code-group');
+    box.append(el('h3', null, title));
+    const grid = el('div', 'code-grid');
+    for (const ch of chars) {
+      const cell = el('span', 'code-cell');
+      cell.append(el('b', null, ch.toUpperCase()), el('i', null, tokenOf(ch, shift)));
+      grid.append(cell);
+    }
+    box.append(grid);
+    frag.append(box);
+  }
+  codeGroups.replaceChildren(frag);
+}
+
+/* ============================================================
+   7. РАУНДЫ
+   ============================================================ */
+function normalizeAnswer(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^а-яa-z0-9]/g, '');
+}
+
+function myTask(round) {
+  const r = ROUNDS[round - 1];
+  return state.role === 'A' ? r.a : r.b;
+}
+
+function renderRound() {
+  const r = ROUNDS[state.round - 1];
+  roundBadge.textContent = 'Раунд ' + state.round + ' / ' + ROUNDS.length;
+  roundShift.textContent = 'сдвиг +' + r.shift;
+  riddleEl.replaceChildren(cipherFragment(encodeText(myTask(state.round).q, r.shift)));
+  riddleHint.textContent = state.role === 'A'
+    ? 'Твоя половина — I. Половину II знает только напарник: выпроси её в чате шифром.'
+    : 'Твоя половина — II. Половину I знает только напарник: выпроси её в чате шифром.';
+  halfA.value = '';
+  halfB.value = '';
+  setFeedback('');
+  nextBtn.hidden = true;
+  unlockForm.hidden = false;
+  finalBox.hidden = true;
+  renderCodebook(r.shift, state.round);
+}
+
+function advance() {
+  clearTimeout(advanceTimer);
+  if (state.round >= ROUNDS.length) { showFinal(); return; }
+  state.round += 1;
+  renderRound();
+}
+
+function showFinal() {
+  unlockForm.hidden = true;
+  nextBtn.hidden = true;
+  setFeedback('');
+  finalBox.hidden = false;
+  const frag = document.createDocumentFragment();
+  frag.append(el('p', 'final-kicker', 'СЕЙФ ОТКРЫТ'));
+  frag.append(el('p', 'final-words', ROUNDS.map((r) => r.a.ans + ' · ' + r.b.ans).join('\n')));
+  frag.append(el('p', 'hint', 'Ключ собран из восьми слов. Можно начать заново — комнату придумайте новую.'));
+  const again = el('button', 'btn ghost', 'Новая игра');
+  again.type = 'button';
+  again.addEventListener('click', () => resetGame(true));
+  frag.append(again);
+  finalBox.replaceChildren(frag);
+}
+
+function resetGame(broadcast) {
+  state.round = 1;
+  logEl.replaceChildren();
+  renderRound();
+  if (broadcast) sendObj({ t: 'reset', from: state.name, role: state.role });
+  addSystem('Игра начата заново.');
+}
+
+unlockForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const r = ROUNDS[state.round - 1];
+  const a = normalizeAnswer(halfA.value);
+  const b = normalizeAnswer(halfB.value);
+  if (!a || !b) { setFeedback('Заполни обе половины кода.', 'warn'); return; }
+  const okA = a === normalizeAnswer(r.a.ans);
+  const okB = b === normalizeAnswer(r.b.ans);
+  if (!okA || !okB) {
+    const bad = [];
+    if (!okA) bad.push('половина I');
+    if (!okB) bad.push('половина II');
+    setFeedback('Не сходится: ' + bad.join(' и ') + '.', 'bad');
+    return;
+  }
+  setFeedback('✓ Раунд открыт. Ключ меняется.', 'ok');
+  sendObj({ t: 'solved', round: state.round, from: state.name, role: state.role });
+  advanceTimer = setTimeout(advance, 900);
+});
+
+nextBtn.addEventListener('click', advance);
+
+copyRiddle.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(riddleEl.textContent);
+    setFeedback('Шифр скопирован в буфер.', 'ok');
+  } catch (e) {
+    setFeedback('Буфер недоступен — выдели текст вручную.', 'warn');
+  }
+});
+
+/* ============================================================
+   8. СЕТЬ
+   ============================================================ */
+function setNet(text, cls) {
+  chipNet.textContent = 'сеть: ' + text;
+  chipNet.className = 'chip' + (cls ? ' ' + cls : '');
+  chatState.textContent = text === 'онлайн' ? 'на связи' : text;
+  chatState.className = 'chip' + (cls ? ' ' + cls : '');
+}
+
+function sendObj(obj) {
+  const payload = JSON.stringify(Object.assign({ cid: CLIENT_ID }, obj));
+  if (mqtt && mqtt.ready) { mqtt.publish(state.topic, payload); return true; }
+  if (outbox.length < 40) outbox.push(payload);
+  return false;
+}
+
+function flushOutbox() {
+  if (!mqtt || !mqtt.ready) return;
+  const items = outbox;
+  outbox = [];
+  for (const p of items) mqtt.publish(state.topic, p);
+}
+
+function sendHello(force) {
+  const now = Date.now();
+  if (!force && now - lastHello < 8000) return;
+  lastHello = now;
+  sendObj({ t: 'hi', from: state.name, role: state.role });
+}
+
+async function startNet() {
+  clearTimeout(netTimer);
+  setNet('подключаюсь');
+  for (const url of BROKERS) {
+    try {
+      const client = new MiniMqtt({
+        url: url,
+        clientId: CLIENT_ID,
+        onMessage: onMqttMessage,
+        onClose: () => {
+          mqtt = null;
+          setNet('офлайн', 'off');
+          clearTimeout(netTimer);
+          netTimer = setTimeout(startNet, 4000);
+        }
+      });
+      await client.open();
+      mqtt = client;
+      client.subscribe(state.topic);
+      netRetry = 0;
+      setNet('онлайн', 'on');
+      flushOutbox();
+      sendHello(true);
+      return;
+    } catch (err) {
+      /* пробуем следующий брокер */
+    }
+  }
+  netRetry = Math.min(netRetry + 1, 5);
+  setNet('офлайн', 'off');
+  netTimer = setTimeout(startNet, 3000 * netRetry);
+}
+
+function onMqttMessage(topic, payload) {
+  if (topic !== state.topic) return;
+  let msg;
+  try { msg = JSON.parse(payload); } catch (e) { return; }
+  if (!msg || msg.cid === CLIENT_ID) return;
+
+  if (msg.t === 'hi') {
+    const prevRole = state.partner.role;
+    const known = state.partner.name === msg.from && prevRole === msg.role;
+    state.partner = { name: msg.from, role: msg.role, lastSeen: Date.now() };
+    renderPartner();
+    if (!known) addSystem(msg.from + ' (роль ' + (msg.role === 'A' ? 'I' : 'II') + ') вошёл в канал.');
+    if (msg.role === state.role && prevRole !== state.role) {
+      addSystem('Внимание: у вас обоих роль ' + (msg.role === 'A' ? 'I' : 'II') + '. Один должен выйти и зайти со второй ролью.');
+    }
+    sendHello(false);
+    return;
+  }
+
+  if (msg.t === 'msg') {
+    state.partner.lastSeen = Date.now();
+    renderPartner();
+    addMessage({
+      from: msg.from,
+      role: msg.role,
+      body: String(msg.body || ''),
+      round: msg.round | 0,
+      shift: msg.shift | 0
+    });
+    return;
+  }
+
+  if (msg.t === 'solved') {
+    if (msg.round === state.round) {
+      setFeedback('Напарник открыл раунд ' + msg.round + '. Жми «Дальше», когда будешь готов.', 'ok');
+      nextBtn.hidden = false;
+    }
+    return;
+  }
+
+  if (msg.t === 'reset') {
+    state.round = 1;
+    logEl.replaceChildren();
+    renderRound();
+    addSystem('Напарник начал игру заново.');
+    return;
+  }
+}
+
+setInterval(() => {
+  if (!state.partner.name) return;
+  const fresh = Date.now() - state.partner.lastSeen < 45000;
+  if (!fresh && state.partner.role) {
+    chipPartner.textContent = 'напарник: ' + state.partner.name + ' (молчит)';
+    chipPartner.className = 'chip';
+  }
+}, 5000);
+
+setInterval(() => { sendHello(false); }, 20000);
+
+function renderPartner() {
+  const p = state.partner;
+  if (!p.name) { chipPartner.textContent = 'напарник: нет'; chipPartner.className = 'chip'; return; }
+  const fresh = Date.now() - p.lastSeen < 45000;
+  chipPartner.textContent = 'напарник: ' + p.name + ' · ' + (p.role === 'A' ? 'I' : 'II') + (fresh ? '' : ' (молчит)');
+  chipPartner.className = 'chip' + (fresh ? ' on' : '');
+}
+
+/* ============================================================
+   9. ЧАТ
+   ============================================================ */
+function addSystem(text) {
+  const li = el('li', 'msg-sys', text);
+  logEl.append(li);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function addMessage(m) {
+  const li = el('li', 'msg role-' + (m.role === 'B' ? 'b' : 'a'));
+  const head = el('div', 'msg-head');
+  head.append(el('span', 'msg-who', m.from));
+
+  const meta = el('button', 'msg-meta', 'роль ' + (m.role === 'B' ? 'II' : 'I') + ' · р.' + m.round + ' · сдвиг +' + m.shift);
+  meta.type = 'button';
+  meta.title = 'Показать таблицу шифра для этого раунда';
+  meta.addEventListener('click', () => {
+    renderCodebook(m.shift, m.round || 0);
+    codebook.open = true;
+    setFeedback('Таблица переключена на сдвиг +' + m.shift + '.', 'warn');
+  });
+
+  const copy = el('button', 'msg-meta', 'копировать');
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(m.body); } catch (e) { /* молча */ }
+  });
+
+  head.append(meta, copy);
+  const body = el('p', 'msg-body');
+  body.append(cipherFragment(m.body));
+  li.append(head, body);
+  logEl.append(li);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+compose.addEventListener('input', updatePreview);
+rawMode.addEventListener('change', updatePreview);
+
+function updatePreview() {
+  const text = compose.value.trim();
+  if (!text) { preview.textContent = ''; return; }
+  if (rawMode.checked) {
+    preview.textContent = 'уйдёт как есть: ' + text.slice(0, 120);
+    return;
+  }
+  const encoded = encodeText(text, ROUNDS[state.round - 1].shift);
+  preview.textContent = 'шифр: ' + encoded.slice(0, 160);
+}
+
+compose.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && !ev.shiftKey) {
+    ev.preventDefault();
+    composeForm.requestSubmit();
+  }
+});
+
+composeForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const text = compose.value.trim();
+  if (!text) return;
+  const shift = ROUNDS[state.round - 1].shift;
+  const body = rawMode.checked ? text : encodeText(text, shift);
+  if (!body) { setFeedback('Нечего шифровать: только буквы, цифры и . , ! ? -', 'warn'); return; }
+
+  const payload = {
+    t: 'msg',
+    from: state.name,
+    role: state.role,
+    round: state.round,
+    shift: shift,
+    body: body
+  };
+  const sent = sendObj(payload);
+  addMessage({ from: state.name + ' (ты)', role: state.role, body: body, round: state.round, shift: shift });
+  if (!sent) addSystem('Нет связи: сообщение уйдёт, когда канал восстановится.');
+  compose.value = '';
+  updatePreview();
+  compose.focus();
+});
+
+/* ============================================================
+   10. ВХОД
+   ============================================================ */
+function sanitizeRoom(v) {
+  return String(v).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+}
+
+function randomRoom() {
+  return Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+
+(function prefill() {
+  if (window.matchMedia('(max-width: 1180px)').matches) codebook.open = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem('shifrokvest') || '{}');
+    if (saved.name) inName.value = saved.name;
+    inRoom.value = saved.room || randomRoom();
+    if (saved.role === 'A' || saved.role === 'B') {
+      const radio = entryForm.querySelector('input[name="role"][value="' + saved.role + '"]');
+      if (radio) radio.checked = true;
+    }
+  } catch (e) {
+    inRoom.value = randomRoom();
+  }
+})();
+
+entryForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const name = inName.value.trim().slice(0, 16);
+  const room = sanitizeRoom(inRoom.value);
+  const roleInput = entryForm.querySelector('input[name="role"]:checked');
+
+  if (!name) { entryError.textContent = 'Нужно имя.'; return; }
+  if (room.length < 3) { entryError.textContent = 'Код комнаты — минимум 3 символа (A–Z, 0–9).'; return; }
+  if (!roleInput) { entryError.textContent = 'Выбери роль.'; return; }
+  entryError.textContent = '';
+
+  state.name = name;
+  state.room = room;
+  state.role = roleInput.value;
+  state.topic = 'mt/quest/' + room;
+
+  try {
+    localStorage.setItem('shifrokvest', JSON.stringify({ name: name, room: room, role: state.role }));
+  } catch (e) { /* приватный режим */ }
+
+  screenEntry.hidden = true;
+  screenGame.hidden = false;
+  chipRoom.textContent = 'комната ' + room;
+  chipRole.textContent = 'роль ' + (state.role === 'A' ? 'I' : 'II');
+
+  renderRound();
+  addSystem('Ты в канале «' + room + '». Позови напарника тем же кодом и второй ролью.');
+  startNet();
+  compose.focus();
+});
+</script>
+</body>
+</html>
